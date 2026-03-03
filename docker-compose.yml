@@ -1,0 +1,39 @@
+services:
+  server:
+    build: ./server
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-kopfbogen_db}
+      SERVER_PORT: 3001
+      NODE_ENV: ${NODE_ENV:-development}
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    networks:
+      - kopfbogen-network
+
+  client:
+    build: ./client
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - server
+    networks:
+      - kopfbogen-network
+    environment:
+      VITE_API_URL: http://server:3001
+
+volumes:
+  mysql_data:
+
+networks:
+  kopfbogen-network:
+    driver: bridge
